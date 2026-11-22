@@ -3,118 +3,247 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Payout Request Calculator</title>
+<meta name="theme-color" content="#060a11"/>
+<title>Apex Trader Funding | Payout Calculators</title>
 
 <style>
-:root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
-*{box-sizing:border-box;}
-body{margin:0;padding:24px;background:#070b16;color:#e8eefc;}
-
-.card{
-  max-width:980px;
-  margin:auto;
-  background:#0d1426;
-  border:1px solid #1b2744;
-  border-radius:14px;
-  padding:18px;
-  box-shadow:0 10px 30px rgba(0,0,0,.25);
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --bg:#060a11;
+  --panel:#111a27;
+  --panel-deep:#0d1521;
+  --panel-soft:#172334;
+  --line:rgba(141,166,201,.18);
+  --line-strong:rgba(153,182,218,.32);
+  --gold:#e6b65c;
+  --gold-light:#f8d58b;
+  --blue:#4f9bff;
+  --white:#f7f9fd;
+  --text:#e4ebf7;
+  --muted:#9caec8;
+  --green:#65dcab;
+  --amber:#ffd48e;
 }
-
-.section{
-  margin-top:18px;
-  padding:0;
-  border-radius:14px;
-  border:1px solid #d4af37;
-  background:rgba(0,0,0,.25);
-  box-shadow:0 0 12px rgba(212,175,55,0.25);
-  overflow:hidden;
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body {
+  min-height:100vh;
+  margin:0;
+  padding:30px 24px 64px;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse 75% 330px at 50% -60px,rgba(34,95,181,.26),transparent 80%),
+    radial-gradient(ellipse 45% 50% at 100% 24%,rgba(24,62,115,.10),transparent 80%),
+    var(--bg);
 }
-.section:first-child{ margin-top:0; }
-
-details.section summary{
-  list-style:none;
-  cursor:pointer;
-  padding:18px 20px;
-  font-size:20px;
-  font-weight:700;
-  user-select:none;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
+body::before {
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(138,162,193,.095) .7px,transparent .7px);
+  background-size:23px 23px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.35),transparent 80%);
 }
-details.section summary::-webkit-details-marker{display:none;}
-details.section summary::after{
-  content:"▼";
-  font-size:14px;
-  color:#d4af37;
+::selection{background:rgba(230,182,92,.3);color:white}
+.card{max-width:1120px;margin:0 auto}
+.page-header {
+  position:relative;overflow:hidden;
+  border:1px solid rgba(143,171,212,.23);
+  border-radius:22px;
+  background:linear-gradient(115deg,#111e30 0%,#101d30 47%,#0a1423 100%);
+  box-shadow:0 20px 65px rgba(0,0,0,.22);
+  padding:29px 36px 28px;
+  margin-bottom:23px;
 }
-details.section[open] summary::after{
-  content:"▲";
+.page-header::before {
+  content:"";width:430px;height:430px;position:absolute;right:-150px;top:-265px;pointer-events:none;
+  background:radial-gradient(circle,rgba(64,128,228,.23),transparent 69%);
 }
-
-.section-body{
-  padding:0 20px 20px;
+.page-header::after {
+  content:"";position:absolute;bottom:0;left:36px;right:36px;height:2px;
+  background:linear-gradient(to right,var(--gold),rgba(230,182,92,.12),transparent);
 }
-
-h1{margin:0;font-size:22px;}
-h2{margin:0 0 10px;font-size:18px;}
-
-.row{
-  display:grid;
-  grid-template-columns:1fr 1fr 1fr;
-  gap:12px;
-  margin-bottom:12px;
+.brandline{position:relative;display:flex;align-items:center;gap:15px;margin-bottom:18px}
+.brandmark{
+  width:70px;height:70px;border:1px solid rgba(255,255,255,.18);border-radius:13px;
+  background:#fff;display:grid;place-items:center;flex:none;overflow:hidden;
 }
-label{font-size:12px;color:#b8c6e8;margin-bottom:6px;display:block;}
-select,input{
-  width:100%;
-  height:44px;
-  border-radius:12px;
-  border:1px solid #1f2c4d;
-  background:#070b16;
-  color:#e8eefc;
-  padding:10px 12px;
+.brandmark img{width:100%;height:100%;display:none;object-fit:contain}
+.brandmark-fallback{display:block;width:62px;height:44px}
+.brandmark-unavailable{border-color:rgba(255,255,255,.18);background:#fff}
+.brand-name{font-size:14px;font-weight:900;letter-spacing:.08em;color:var(--white)}
+.brand-name span{color:var(--gold)}
+.brand-sub{font-size:10px;color:#93a6c1;font-weight:800;letter-spacing:.19em;margin-top:4px}
+.page-header h1{position:relative;color:var(--white);font-size:clamp(27px,3.7vw,38px);letter-spacing:-.045em;line-height:1.12;margin:0;font-weight:850}
+.page-header h1 span{color:var(--gold)}
+.stack-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:28px 3px 15px}
+.stack-heading h2{font-size:21px;color:var(--white);letter-spacing:-.03em;margin:0;font-weight:810}
+.stack-caption{font-size:12px;color:var(--muted);margin:6px 0 0}
+.section {
+  margin-top:13px;padding:0;border-radius:17px;
+  border:1px solid rgba(145,172,204,.22);
+  background:linear-gradient(130deg,#141e2c,#101823 84%);
+  box-shadow:0 9px 25px rgba(0,0,0,.13);
+  overflow:hidden;transition:border-color .2s ease, box-shadow .2s ease;
 }
-.results{
-  margin-top:14px;
-  padding:12px;
-  border-radius:12px;
-  border:1px solid #1b2744;
-  background:rgba(255,255,255,.02);
+.section:hover{border-color:rgba(230,182,92,.49)}
+.section[open]{border-color:rgba(230,182,92,.6);box-shadow:0 0 0 1px rgba(230,182,92,.05),0 15px 45px rgba(0,0,0,.20)}
+details.section summary {
+  list-style:none;cursor:pointer;user-select:none;min-height:103px;
+  display:flex;align-items:center;gap:17px;padding:21px 25px;
+  position:relative;background:linear-gradient(100deg,rgba(36,62,95,.19),transparent 70%);
+  transition:background .2s ease;
 }
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
-.box{padding:10px;border-radius:12px;border:1px solid #1b2744;background:rgba(0,0,0,.25);}
-.k{font-size:12px;color:#b8c6e8;}
-.v{font-size:18px;font-weight:700;}
-table{width:100%;border-collapse:collapse;margin-top:10px;}
-th,td{border-bottom:1px solid #1b2744;padding:8px;text-align:left;}
-.warn{color:#ffd37a;}
-.ok{color:#8dffa3;}
-.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid #1b2744;background:rgba(0,0,0,.28);color:#b8c6e8;}
-.note{font-size:12px;color:#b8c6e8;margin-top:6px;}
-
-@media (max-width: 860px){
-  .row{grid-template-columns:1fr;}
-  .grid{grid-template-columns:1fr;}
+details.section summary::-webkit-details-marker{display:none}
+details.section summary::marker{content:""}
+details.section summary:hover{background:linear-gradient(100deg,rgba(46,80,126,.26),rgba(23,34,49,.5))}
+details.section[open] summary{border-bottom:1px solid rgba(149,173,207,.16);background:linear-gradient(110deg,rgba(47,83,129,.24),rgba(18,27,39,.2))}
+details.section summary:focus-visible{outline:2px solid var(--gold);outline-offset:-4px;border-radius:16px}
+.summary-number {
+  height:48px;width:48px;display:grid;place-items:center;border-radius:13px;flex:none;
+  color:var(--gold);font-weight:850;font-size:13px;letter-spacing:.025em;
+  border:1px solid rgba(230,182,92,.28);background:rgba(230,182,92,.065);
 }
+.section[open] .summary-number{background:rgba(230,182,92,.14);border-color:rgba(230,182,92,.44)}
+.summary-content{display:block;flex:1;min-width:0}
+.summary-title{display:block;color:#f5f8fd;font-size:clamp(15px,1.6vw,19px);font-weight:820;letter-spacing:-.015em;line-height:1.4}
+.summary-description{display:block;color:#9caec8;font-size:12px;line-height:1.55;margin-top:4px;font-weight:500}
+.summary-aside{display:flex;align-items:center;gap:15px;flex:none}
+.summary-chevron{display:grid;place-items:center;height:34px;width:34px;border-radius:9px;flex:none;
+  border:1px solid rgba(166,185,209,.23);color:var(--gold);background:#0c1624;
+  transition:transform .22s ease, background .22s ease}
+.summary-chevron svg{height:17px;width:17px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.section[open] .summary-chevron{transform:rotate(180deg);background:rgba(230,182,92,.11);border-color:rgba(230,182,92,.28)}
+.section-body{padding:25px 26px 28px;background:linear-gradient(180deg,#101924,#0c141f)}
+/* Keep the familiar original three-across form rows and reference sections. */
+.row {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-bottom:18px}
+.row > div{min-width:0}
+label {font-size:11px;letter-spacing:.025em;font-weight:750;color:#b6c8e0;margin-bottom:9px;display:block}
+select,input[type="number"] {
+  display:block;width:100%;height:47px;appearance:none;border-radius:10px;
+  border:1px solid rgba(147,174,208,.23);
+  background-color:#0b1421;color:#f4f8ff;padding:11px 14px;font-size:14px;
+  font-family:inherit;font-weight:600;font-variant-numeric:tabular-nums;
+  transition:border-color .17s ease,box-shadow .17s ease,background .17s ease;
+}
+select {
+  cursor:pointer;padding-right:37px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e6b65c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;background-size:15px;
+}
+select:hover,input[type="number"]:hover{border-color:rgba(175,195,224,.42)}
+select:focus,input[type="number"]:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(230,182,92,.13);background-color:#101b2b}
+input::placeholder{color:#71839e;font-weight:450}
+input[readonly]{color:var(--gold-light);border-color:rgba(230,182,92,.27);background:rgba(230,182,92,.06);cursor:default}
+input[type="checkbox"]{width:16px;height:16px;margin:0 7px 0 0;accent-color:var(--gold);cursor:pointer;vertical-align:middle}
+/* Keep labels in the same places, but improve the clarity of live outputs. */
+.results {
+  margin-top:17px;padding:21px 22px;border:1px solid rgba(144,173,211,.2);
+  border-radius:13px;background:linear-gradient(135deg,rgba(21,34,52,.8),rgba(10,18,29,.72));
+  overflow-x:auto;scrollbar-width:thin;scrollbar-color:#50647e transparent;
+}
+.results[id="legacyOut"],.results[id="legacyRegularOut"],.results[id="modernNeed"]{
+  border-color:rgba(230,182,92,.31);background:linear-gradient(130deg,rgba(230,182,92,.065),rgba(30,58,96,.11) 72%);
+}
+h2{font-size:17px;letter-spacing:-.025em;font-weight:830;margin:0 0 17px;color:var(--white)}
+.results h2{padding-bottom:14px;border-bottom:1px solid rgba(145,172,204,.18)}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}
+.box {
+  padding:19px 20px;min-width:0;border-radius:12px;
+  border:1px solid rgba(145,172,204,.20);background:rgba(4,13,24,.42);
+}
+.results[id] > .grid > .box:first-child{border-top:2px solid var(--gold)}
+.results[id] > .grid > .box:nth-child(2){border-top:2px solid var(--blue)}
+.k{font-size:11px;color:#99acc7;line-height:1.55;font-weight:760}
+.v{font-size:clamp(18px,2.3vw,25px);font-variant-numeric:tabular-nums;font-weight:840;
+  margin-top:6px;letter-spacing:-.025em;overflow-wrap:anywhere;color:var(--white)}
+.warn{color:var(--amber)!important}
+.ok{color:var(--green)!important}
+.note{font-size:11px;color:#a3b4cd;line-height:1.65;margin-top:8px}
+/* Reference tables remain in their original places, but get readable data styling. */
+table{width:100%;border-collapse:separate;border-spacing:0;margin-top:14px;font-size:12px;min-width:610px}
+th{padding:14px 15px;text-align:left;background:#1b2a3e;color:#b8cbe4;
+  font-size:10px;letter-spacing:.075em;text-transform:uppercase;font-weight:800;white-space:nowrap}
+th:first-child{border-radius:9px 0 0 9px}
+th:last-child{border-radius:0 9px 9px 0}
+td{padding:13px 15px;border-bottom:1px solid rgba(148,175,211,.12);
+  text-align:left;color:#dbe5f4;font-size:12px;white-space:nowrap;font-weight:640;font-variant-numeric:tabular-nums}
+tbody tr:hover td{background:rgba(67,110,174,.12)}
+tbody tr:last-child td{border-bottom:0}
+#liveReq{min-height:0}
+#liveReq h2{margin-bottom:13px}
+.pill{display:inline-block;padding:6px 10px;border-radius:999px;font-size:11px;
+  border:1px solid rgba(148,175,211,.23);background:rgba(4,13,24,.33);color:#b8cbe4}
+/* Re-theme inline text styling in the original violation formulas without changing any wording. */
+#legacyViolationTool .results > .box{background:#0d1b2b;border-color:rgba(230,182,92,.22);padding:21px}
+#legacyViolationTool .results > .box .k{color:var(--gold-light)!important}
+#legacyViolationTool .results > .box .v{letter-spacing:normal;line-height:1.65}
+#legacyViolationTool .results > .box .v span:first-child{color:var(--gold-light)!important}
+#legacyViolationTool .results > .box .v span:last-child{color:var(--text)!important}
+.footer-note{margin:23px 3px 0;display:flex;justify-content:flex-end;align-items:center;
+  gap:16px;color:#8296b0;font-size:11px;line-height:1.6}
+.footer-note a{color:var(--gold);text-decoration:none;font-weight:760}
+.footer-note a:hover{text-decoration:underline}
+@media(max-width:900px){
+  .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .page-header{padding:27px}
+  .section-body{padding:24px}
+}
+@media(max-width:600px){
+  body{padding:14px 12px 34px}
+  .page-header{padding:22px 18px 25px;border-radius:17px;margin-bottom:21px}
+  .page-header::after{left:18px;right:18px}
+  .brandline{margin-bottom:17px}
+  .brandmark{width:57px;height:57px}
+  .brand-name{font-size:12px;letter-spacing:.045em}
+  .brand-sub{font-size:9px;letter-spacing:.11em}
+  .page-header h1{font-size:29px}
+  .stack-heading h2{font-size:20px}
+  .section{border-radius:13px;margin-top:10px}
+  details.section summary{min-height:93px;padding:15px 14px;gap:11px}
+  .summary-number{width:36px;height:39px;border-radius:10px;font-size:11px}
+  .summary-title{font-size:14px}
+  .summary-description{font-size:11px}
+  .summary-chevron{width:30px;height:30px;border-radius:8px}
+  .section-body{padding:19px 15px 23px}
+  .row, .row[style]{grid-template-columns:1fr!important;gap:14px;margin-bottom:14px}
+  label{margin-bottom:7px}
+  select,input[type="number"]{height:48px}
+  .results{padding:16px 14px;margin-top:16px}
+  .grid,.grid[style]{grid-template-columns:1fr!important}
+  .box{padding:15px}
+  .v{font-size:22px}
+  h2{font-size:16px}
+  .footer-note{align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 
 <body>
 <div class="card">
-
-  <h1 style="text-align:center; font-size:28px; margin-bottom:18px; color:#d4af37;">
-    Apex Trader Funding Payout Calculators
-  </h1>
-
-  <!-- ===================== Legacy Violation Tool ===================== -->
+  <header class="page-header">
+    <div class="brandline">
+      <span class="brandmark">
+        <img src="https://tradecopia.com/partners/apex.webp" alt="Apex Trader Funding logo" onload="this.style.display='block'; this.nextElementSibling.style.display='none'" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'; this.parentElement.classList.add('brandmark-unavailable')" />
+        <svg class="brandmark-fallback" viewBox="0 0 240 145" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="apexFallbackGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#053aff"/><stop offset="1" stop-color="#091641"/></linearGradient></defs>
+          <path d="M7 119 44 37Q56 13 80 26L187 104Q198 111 206 93L220 61 201 126Q190 145 168 130L72 51 9 121Z" fill="#0639fb"/>
+          <path d="M55 115 206 20Q226 7 236 23Q241 31 235 45L197 123Q188 142 171 136L82 67 174 114 211 44 57 117Z" fill="url(#apexFallbackGradient)"/>
+        </svg>
+      </span>
+      <div><div class="brand-name">APEX <span>TRADER FUNDING</span></div><div class="brand-sub">INTERNAL CALCULATORS</div></div>
+    </div>
+    <h1>Payout Calculators</h1>
+  </header>
+  <div class="stack-heading"><div><h2>Select a calculator</h2><p class="stack-caption">Expand a calculator to enter account information and view results.</p></div></div>
+<!-- ===================== Legacy Violation Tool ===================== -->
   <details class="section" id="legacyViolationTool">
-    <summary>Legacy Payout Calculator (Violation)</summary>
+    <summary><span class="summary-number" aria-hidden="true">01</span><span class="summary-content"><span class="summary-title">Legacy Payout Calculator (Violation)</span><span class="summary-description">Calculate the minimum profit needed after a violation</span></span><span class="summary-aside"><span class="summary-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span></summary>
     <div class="section-body">
 
       <div class="row">
         <div>
-          <label>Legacy Account Size</label>
+          <label for="legacy_acct">Legacy Account Size</label>
           <select id="legacy_acct">
             <option value="25k">$25k Account</option>
             <option value="50k" selected>$50k Account</option>
@@ -127,7 +256,7 @@ th,td{border-bottom:1px solid #1b2744;padding:8px;text-align:left;}
         </div>
 
         <div>
-          <label>Legacy Payout Number</label>
+          <label for="legacy_violation_payout_group">Legacy Payout Number</label>
           <select id="legacy_violation_payout_group">
             <option value="1-3" selected>Payouts 1-3</option>
             <option value="6">Payouts 4+</option>
@@ -135,14 +264,14 @@ th,td{border-bottom:1px solid #1b2744;padding:8px;text-align:left;}
         </div>
 
         <div>
-          <label>Balance from Most Recent Violation</label>
+          <label for="legacy_balance">Balance from Most Recent Violation</label>
           <input id="legacy_balance" type="number" step="0.01" placeholder="e.g. 52600.00">
         </div>
       </div>
 
       <div class="row">
         <div>
-          <label>Minimum Profit Needed ($)</label>
+          <label for="legacy_payout">Minimum Profit Needed ($)</label>
           <input id="legacy_payout" type="number" step="0.01" readonly>
           <div class="note" id="legacyViolationPayoutNote">Violation tool uses max payout automatically.</div>
         </div>
@@ -192,12 +321,12 @@ th,td{border-bottom:1px solid #1b2744;padding:8px;text-align:left;}
 
   <!-- ===================== Legacy Regular Payout Tool ===================== -->
   <details class="section" id="legacyRegularTool">
-    <summary>Legacy Payout Calculator (No Violation)</summary>
+    <summary><span class="summary-number" aria-hidden="true">02</span><span class="summary-content"><span class="summary-title">Legacy Payout Calculator (No Violation)</span><span class="summary-description">Calculate a standard legacy payout without a violation</span></span><span class="summary-aside"><span class="summary-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span></summary>
     <div class="section-body">
 
       <div class="row">
         <div>
-          <label>Legacy Account Size</label>
+          <label for="legacy_regular_acct">Legacy Account Size</label>
           <select id="legacy_regular_acct">
             <option value="25k">$25k Account</option>
             <option value="50k" selected>$50k Account</option>
@@ -210,7 +339,7 @@ th,td{border-bottom:1px solid #1b2744;padding:8px;text-align:left;}
         </div>
 
         <div>
-          <label>Legacy Payout Number</label>
+          <label for="legacy_regular_payout_num">Legacy Payout Number</label>
           <select id="legacy_regular_payout_num">
             <option value="1-3" selected>Payouts 1-3</option>
             <option value="4-5">Payouts 4-5</option>
@@ -219,14 +348,14 @@ th,td{border-bottom:1px solid #1b2744;padding:8px;text-align:left;}
         </div>
 
         <div>
-          <label>Current Balance</label>
+          <label for="legacy_regular_balance">Current Balance</label>
           <input id="legacy_regular_balance" type="number" step="0.01" placeholder="e.g. 52600.00">
         </div>
       </div>
 
       <div class="row">
         <div>
-          <label>Desired Payout Request ($)</label>
+          <label for="legacy_regular_payout">Desired Payout Request ($)</label>
           <input id="legacy_regular_payout" type="number" step="0.01" placeholder="e.g. 1500">
         </div>
       </div>
@@ -262,12 +391,12 @@ th,td{border-bottom:1px solid #1b2744;padding:8px;text-align:left;}
 
   <!-- ===================== Modern Tool ===================== -->
   <details class="section" id="modernTool">
-    <summary>New Product Payout + Tier Calculator</summary>
+    <summary><span class="summary-number" aria-hidden="true">03</span><span class="summary-content"><span class="summary-title">New Product Payout + Tier Calculator</span><span class="summary-description">EOD and Intraday payouts, account tiers, and request balances</span></span><span class="summary-aside"><span class="summary-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span></summary>
     <div class="section-body">
 
       <div class="row">
         <div>
-          <label>Account Size</label>
+          <label for="acct">Account Size</label>
           <select id="acct">
             <option value="25k">25K</option>
             <option value="50k" selected>50K</option>
@@ -277,7 +406,7 @@ th,td{border-bottom:1px solid #1b2744;padding:8px;text-align:left;}
         </div>
 
         <div>
-          <label>Payout Type</label>
+          <label for="ptype">Payout Type</label>
           <select id="ptype">
             <option value="eod" selected>EOD</option>
             <option value="intra">Intraday</option>
@@ -285,14 +414,14 @@ th,td{border-bottom:1px solid #1b2744;padding:8px;text-align:left;}
         </div>
 
         <div>
-          <label>Current Balance</label>
+          <label for="modern_balance">Current Balance</label>
           <input id="modern_balance" type="number" step="0.01" placeholder="e.g. 53425.00">
         </div>
       </div>
 
       <div class="row" style="grid-template-columns:1fr 1fr 1fr;">
         <div>
-          <label>Payout Number</label>
+          <label for="payout_num">Payout Number</label>
           <select id="payout_num">
             <option value="" selected disabled>Select payout number</option>
             <option value="1">Payout #1</option>
@@ -305,7 +434,7 @@ th,td{border-bottom:1px solid #1b2744;padding:8px;text-align:left;}
         </div>
 
         <div>
-          <label>Desired Payout Request ($)</label>
+          <label for="modern_payout">Desired Payout Request ($)</label>
           <input id="modern_payout" type="number" step="0.01" placeholder="e.g. 1500">
           <div style="margin-top:8px;display:flex;gap:10px;align-items:center">
             <input id="modern_usemax" type="checkbox" style="width:auto;height:auto;margin:0">
@@ -320,6 +449,7 @@ th,td{border-bottom:1px solid #1b2744;padding:8px;text-align:left;}
     </div>
   </details>
 
+  <footer class="footer-note"><a href="https://apextraderfunding.com/help-center/" target="_blank" rel="noopener noreferrer">Apex Trader Funding FAQs ↗</a></footer>
 </div>
 
 <script>
