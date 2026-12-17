@@ -67,9 +67,7 @@ body::before {
   width:70px;height:70px;border:1px solid rgba(255,255,255,.18);border-radius:13px;
   background:#fff;display:grid;place-items:center;flex:none;overflow:hidden;
 }
-.brandmark img{width:100%;height:100%;display:none;object-fit:contain}
-.brandmark-fallback{display:block;width:62px;height:44px}
-.brandmark-unavailable{border-color:rgba(255,255,255,.18);background:#fff}
+.brandmark{color:#152238;font-size:20px;font-weight:750;letter-spacing:0;line-height:1}
 .brand-name{font-size:14px;font-weight:900;letter-spacing:.08em;color:var(--white)}
 .brand-name span{color:var(--gold)}
 .brand-sub{font-size:10px;color:#93a6c1;font-weight:800;letter-spacing:.19em;margin-top:4px}
@@ -223,14 +221,7 @@ tbody tr:last-child td{border-bottom:0}
 <div class="card">
   <header class="page-header">
     <div class="brandline">
-      <span class="brandmark">
-        <img src="https://tradecopia.com/partners/apex.webp" alt="Apex Trader Funding logo" onload="this.style.display='block'; this.nextElementSibling.style.display='none'" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'; this.parentElement.classList.add('brandmark-unavailable')" />
-        <svg class="brandmark-fallback" viewBox="0 0 240 145" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="apexFallbackGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#053aff"/><stop offset="1" stop-color="#091641"/></linearGradient></defs>
-          <path d="M7 119 44 37Q56 13 80 26L187 104Q198 111 206 93L220 61 201 126Q190 145 168 130L72 51 9 121Z" fill="#0639fb"/>
-          <path d="M55 115 206 20Q226 7 236 23Q241 31 235 45L197 123Q188 142 171 136L82 67 174 114 211 44 57 117Z" fill="url(#apexFallbackGradient)"/>
-        </svg>
-      </span>
+      <span class="brandmark">apex</span>
       <div><div class="brand-name"><span>APEX TRADER FUNDING</span></div><div class="brand-sub"></div></div>
     </div>
     <h1>Payout Calculators</h1>
