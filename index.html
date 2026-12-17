@@ -443,30 +443,29 @@ tbody tr:last-child td{border-bottom:0}
 
   <!-- ===================== Instant PA Tool ===================== -->
   <details class="section" id="instantTool">
-    <summary><span class="summary-number" aria-hidden="true">04</span><span class="summary-content"><span class="summary-title">Instant PA Payout Calculator</span><span class="summary-description">$50K Instant Sim Funding: profit milestones, consistency and payout eligibility</span></span><span class="summary-aside"><span class="summary-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span></summary>
+    <summary><span class="summary-number" aria-hidden="true">04</span><span class="summary-content"><span class="summary-title">Instant PA Payout Calculator</span><span class="summary-description">$50K Instant Sim Funding — payout eligibility and profit needed</span></span><span class="summary-aside"><span class="summary-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span></summary>
     <div class="section-body">
-      <p class="note" style="margin:0 0 18px">For the $50K Instant Sim Funded account only. Use completed trading-day figures from your dashboard for the current payout cycle, not lifetime profit. Start a new cycle after an approved payout.</p>
+      <p class="note" style="margin:0 0 18px">Use completed trading-day figures for this payout cycle only (since account start or last approved payout). Include losses in net P&amp;L.</p>
       <div class="row">
         <div><label for="instantStage">Next payout</label><select id="instantStage"><option value="1">Payout #1</option><option value="2">Payout #2</option><option value="3">Payout #3 and later</option></select></div>
-        <div><label for="instantProfit">New net profit this cycle ($)</label><input id="instantProfit" type="number" step="0.01" placeholder="e.g. 4500"><div class="note">Include losing days. Exclude prior-cycle profits.</div></div>
-        <div><label for="instantBest">Highest profitable day this cycle ($)</label><input id="instantBest" type="number" min="0" step="0.01" placeholder="e.g. 1800"></div>
+        <div><label for="instantProfit">Net P&amp;L this cycle ($)</label><input id="instantProfit" type="number" step="0.01" placeholder="e.g. 4500"></div>
+        <div><label for="instantBest">Highest profitable day ($)</label><input id="instantBest" type="number" min="0" step="0.01" placeholder="e.g. 1800"></div>
       </div>
       <div class="row">
-        <div><label for="instantDays">Completed trading days this cycle</label><input id="instantDays" type="number" min="0" step="1" placeholder="e.g. 2"></div>
-        <div><label for="instantRequest">Desired payout request ($)</label><input id="instantRequest" type="number" min="500" step="0.01" placeholder="Use payout cap" ><label style="margin-top:9px"><input id="instantMax" type="checkbox" checked>Use maximum for this payout</label></div>
-        <div><label for="instantBalance">Current account balance ($, optional)</label><input id="instantBalance" type="number" min="0" step="0.01" placeholder="e.g. 54500"><div class="note">Used only to estimate balance targets.</div></div>
+        <div><label for="instantDays">Completed trading days</label><input id="instantDays" type="number" min="0" step="1" placeholder="e.g. 2"></div>
+        <div><label for="instantRequest">Desired payout ($)</label><input id="instantRequest" type="number" min="500" step="0.01" value="1500"><div class="note" id="instantRange"></div></div>
       </div>
-      <div class="results" id="instantRequirements"></div>
+      <p class="note" id="instantRequirements"></p>
       <div class="results" id="instantResults" aria-live="polite"></div>
       <div class="results">
-        <h2>Instant PA payout milestones</h2>
-        <table style="min-width:440px"><thead><tr><th>Next payout</th><th>New profit</th><th>Minimum</th><th>Maximum</th></tr></thead><tbody>
-          <tr><td>1st</td><td>$4,500</td><td>$500</td><td>$1,500</td></tr>
-          <tr><td>2nd</td><td>$3,000</td><td>$500</td><td>$1,750</td></tr>
-          <tr><td>3rd onward</td><td>$3,000</td><td>$500</td><td>$2,000</td></tr>
+        <h2>Payout requirements</h2>
+        <table style="min-width:360px"><thead><tr><th>Next payout</th><th>New profit</th><th>Maximum payout</th></tr></thead><tbody>
+          <tr><td>1st</td><td>$4,500</td><td>$1,500</td></tr>
+          <tr><td>2nd</td><td>$3,000</td><td>$1,750</td></tr>
+          <tr><td>3rd onward</td><td>$3,000</td><td>$2,000</td></tr>
         </tbody></table>
-        <p class="note">Two trading days minimum; no daily profit minimum; 100% of approved requests; unlimited payout count. Milestones and consistency update after the trading day closes. Account rules: $1,500 intraday trailing drawdown; $1,000 daily loss hard breach; up to 3 minis / 30 micros, no scaling. Inactivity and prohibited trading rules also apply.</p>
-        <p class="note">Source checked December 17, 2026: <a style="color:var(--gold)" href="https://apextraderfunding.com/help-center/limited-time/instant-sim-funding/" target="_blank" rel="noopener noreferrer">Official Instant Sim Funding FAQ ↗</a>. This calculator estimates the published payout objectives only. The FAQ does not specify a separate Instant PA safety-net balance; no standard PA safety-net or six-payout cap is assumed. Confirm actual eligibility, account status and available request amount in the Apex dashboard.</p>
+        <p class="note">Minimum request $500 · 2 trading days · consistency below 55% · no minimum daily profit · 100% payout split · unlimited payouts.</p>
+        <p class="note"><a style="color:var(--gold)" href="https://apextraderfunding.com/help-center/limited-time/instant-sim-funding/" target="_blank" rel="noopener noreferrer">Official Instant Sim Funding FAQ ↗</a> — Payout objectives only; account status, drawdown, daily loss, inactivity and trading rules still apply. Verify actual eligibility and available funds in the dashboard.</p>
       </div>
     </div>
   </details>
@@ -1106,60 +1105,65 @@ initializeCalculator();
 <script>
 (function(){
   "use strict";
-  function instantMath(stage, profit, best, days, request) {
+function instantMath(stage, profit, best, days, request) {
   const milestone=stage===1?450000:300000, cap=stage===1?150000:stage===2?175000:200000;
-  const consistencyTarget=Math.floor(best*100/55)+1;
-  const target=Math.max(milestone,consistencyTarget);
+  const target=Math.max(milestone,Math.floor(best*100/55)+1);
   const needed=Math.max(0,target-profit);
   const consistencyOK=profit>0&&best*100<profit*55;
-  return {milestone,cap,consistencyTarget,target,needed,daysLeft:Math.max(0,2-days),consistencyOK,requestOK:request>=50000&&request<=cap,eligible:profit>=milestone&&consistencyOK&&days>=2&&request>=50000&&request<=cap};
+  const daysLeft=Math.max(0,2-days);
+  const requestOK=request!==null&&request>=50000&&request<=cap;
+  return {milestone,cap,target,needed,daysLeft,consistencyOK,requestOK,eligible:profit>=milestone&&consistencyOK&&daysLeft===0&&requestOK};
 }
+function initInstant(document,instantMath){
   const byId=id=>document.getElementById(id);
   const money=cents=>(cents/100).toLocaleString("en-US",{style:"currency",currency:"USD"});
   const amount=id=>{
     const el=byId(id);
-    if(el.value.trim()===""||!el.validity.valid) return null;
-    const value=Math.round(Number(el.value)*100);
-    return Number.isSafeInteger(value)&&Math.abs(value)<=10000000000?value:null;
+    if(el.value.trim()===""||!el.validity.valid)return null;
+    const n=Math.round(Number(el.value)*100);
+    return Number.isSafeInteger(n)&&Math.abs(n)<=10000000000?n:null;
   };
   const box=(label,value,cls="")=>'<div class="box"><div class="k">'+label+'</div><div class="v '+cls+'">'+value+'</div></div>';
   function render(){
-    const stage=Number(byId("instantStage").value), rules=instantMath(stage,0,0,0,0);
-    const requestEl=byId("instantRequest"), useMax=byId("instantMax").checked;
+    const stage=Number(byId("instantStage").value),rules=instantMath(stage,0,0,0,null);
+    const requestEl=byId("instantRequest");
     requestEl.max=String(rules.cap/100);
-    requestEl.readOnly=useMax;
-    if(useMax) requestEl.value=String(rules.cap/100);
-    byId("instantRequirements").innerHTML='<h2>Current payout requirements</h2><div class="grid">'+box("New profit milestone",money(rules.milestone))+box("Maximum request",money(rules.cap))+box("Minimum trading days","2")+box("Consistency","Below 55%")+'</div>';
-    const profit=amount("instantProfit"), best=amount("instantBest"), request=amount("instantRequest"), balance=amount("instantBalance");
-    const dayEl=byId("instantDays"), days=dayEl.value===""||!dayEl.validity.valid?null:Number(dayEl.value);
+    byId("instantRange").textContent="Allowed: "+money(50000)+" – "+money(rules.cap);
+    byId("instantRequirements").textContent="Current milestone: "+money(rules.milestone)+" new net profit · 2 trading days · below 55% consistency.";
+    const profit=amount("instantProfit"),best=amount("instantBest"),request=amount("instantRequest");
+    const dayEl=byId("instantDays"),days=dayEl.value===""||!dayEl.validity.valid?null:Number(dayEl.value);
     const out=byId("instantResults");
-    if(profit===null||best===null||best<0||days===null||!Number.isSafeInteger(days)||days<0||request===null){
-      out.innerHTML='<h2>Estimated payout eligibility</h2><p class="note">Enter valid net profit, highest profitable day, completed trading days and a request between '+money(50000)+' and '+money(rules.cap)+'.</p>';return;
+    if(profit===null||best===null||best<0||days===null||!Number.isSafeInteger(days)||days<0){
+      out.innerHTML='<h2>Estimated payout eligibility</h2><p class="note">Enter net P&amp;L, highest profitable day and completed trading days to calculate.</p>';return;
     }
     if((days===0&&(profit!==0||best!==0))||(best===0&&profit>0)||(days>0&&profit>best*days)||(days===1&&((profit>0&&best!==profit)||(profit<=0&&best>0)))){
-      out.innerHTML='<h2 class="warn">Check your trading figures</h2><p class="note">The net profit, highest profitable day and number of trading days do not match. Use figures from the same completed payout cycle.</p>';return;
+      out.innerHTML='<h2 class="warn">Check your trading figures</h2><p class="note">Use figures from the same completed payout cycle.</p>';return;
     }
     const a=instantMath(stage,profit,best,days,request);
-    const percent=profit>0?(best/profit*100).toFixed(4).replace(/0+$/,"").replace(/\.$/,"")+"%":"N/A";
-    const status=a.eligible?"Published payout objectives met":"Not yet eligible on entered figures";
-    let body='<h2 class="'+(a.eligible?"ok":"warn")+'">'+status+'</h2><div class="grid">'+
-      box("Minimum additional net profit",money(a.needed),a.needed?"warn":"ok")+
-      box("Target net profit this cycle",money(a.target))+
+    const pct=profit>0?best/profit*100:null;
+    const percent=pct===null?"N/A":pct<55&&pct.toFixed(2)==="55.00"?"<span>&lt;55%</span>":pct.toFixed(2)+"%";
+    const status=a.eligible?"Payout objectives met":"Payout objectives not yet met";
+    const reasons=[];
+    if(profit<a.milestone)reasons.push("Profit milestone not met");
+    if(!a.consistencyOK)reasons.push("Consistency must be below 55%");
+    if(a.daysLeft)reasons.push("More trading days required");
+    if(!a.requestOK)reasons.push("Enter a request between "+money(50000)+" and "+money(a.cap));
+    out.innerHTML='<h2 class="'+(a.eligible?"ok":"warn")+'">'+status+'</h2><div class="grid">'+
+      box("Additional net profit needed",money(a.needed),a.needed?"warn":"ok")+
+      box("Target cycle net P&amp;L",money(a.target))+
       box("Current consistency",percent,a.consistencyOK?"ok":"warn")+
-      box("Additional trading days required",String(a.daysLeft),a.daysLeft?"warn":"ok")+
-      box("Profit milestone remaining",money(Math.max(0,a.milestone-profit)))+
-      box("Net profit needed for consistency alone",money(a.consistencyTarget))+
-      box("Requested payout",money(request),a.requestOK?"ok":"warn")+
-      box("Estimated approved payout (100% split)",a.eligible?money(request):"Not yet eligible") ;
-    if(balance!==null){body+=box("Estimated balance at profit target",money(balance+a.needed));if(a.eligible)body+=box("Estimated balance after request",money(balance-request));}
-    body+='</div><p class="note">Consistency target assumes your highest profitable day does not increase. At exactly 55%, at least one extra cent of net profit is required. Losing days reduce net profit. A smaller request does not reduce the milestone. Figures are estimates, not a payout approval.</p>';
-    out.innerHTML=body;
+      box("Trading days remaining",String(a.daysLeft),a.daysLeft?"warn":"ok")+
+      '</div><p class="note">'+(a.eligible?"Requested payout: "+money(request)+" (100% split).":reasons.join(" · ")+".")+'</p><p class="note">Profit target assumes the highest profitable day does not increase. Estimate only, not a payout approval.</p>';
   }
-  ["instantStage","instantProfit","instantBest","instantDays","instantRequest","instantMax","instantBalance"].forEach(id=>{
-    byId(id).addEventListener("input",render);
-    byId(id).addEventListener("change",render);
+  byId("instantStage").addEventListener("change",()=>{
+    const stage=Number(byId("instantStage").value);
+    byId("instantRequest").value=String(instantMath(stage,0,0,0,null).cap/100);
+    render();
   });
+  ["instantProfit","instantBest","instantDays","instantRequest"].forEach(id=>byId(id).addEventListener("input",render));
   render();
+}
+initInstant(document,instantMath);
 })();
 </script>
 
